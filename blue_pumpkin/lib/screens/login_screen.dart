@@ -1,3 +1,4 @@
+import 'package:blue_pumpkin/utils/responsive.dart';
 import 'package:blue_pumpkin/utils/widget/textfield.dart';
 import 'package:flutter/material.dart';
 import 'signup_screen.dart';
@@ -24,7 +25,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submitLogin() {
     if (_formKey.currentState!.validate()) {
-      // TODO: Implement your authentication logic here (e.g., Firebase, REST API)
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Processing Login...')));
@@ -34,11 +34,146 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
+      body: context.isDesktop
+          ? _buildDesktop(context)
+          : Center(child: _buildMobile(context)),
+    );
+  }
+
+  Widget _buildMobile(BuildContext context) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.background,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 2),
+          ],
+        ),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              Text(
+                'Welcome Back',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+
+              CustomTextField(
+                controller: _emailController,
+                hintText: "Enter Email",
+                prefixIcon: const Icon(Icons.email_outlined),
+                validator: (value) {
+                  if (value == null || value.isEmpty)
+                    return 'Please enter your email';
+                  if (!RegExp(
+                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                  ).hasMatch(value)) {
+                    return 'Please enter a valid email address';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 12),
+
+              CustomTextField(
+                hintText: "Enter Password",
+                controller: _passwordController,
+                obscureText: _obscurePassword,
+                prefixIcon: const Icon(Icons.lock_outlined),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                  ),
+                  onPressed: () =>
+                      setState(() => _obscurePassword = !_obscurePassword),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty)
+                    return 'Please enter your password';
+                  if (value.length < 6)
+                    return 'Password must be at least 6 characters';
+                  return null;
+                },
+              ),
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: _submitLogin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue,
+                    foregroundColor: Colors.white,
+                    elevation: 6,
+                    shadowColor: Colors.blue.withOpacity(0.4),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                  ),
+                  child: Text(
+                    'Login',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.8,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    "Don't have an account? ",
+                    style: TextStyle(fontSize: 13),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SignUpScreen(),
+                        ),
+                      );
+                    },
+                    child: Text(
+                      'Sign Up',
+                      style: TextStyle(
+                        color: Colors.blue,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktop(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
         child: Container(
-          padding: EdgeInsets.all(70),
-          width: 800,
-          height: 800,
+          width: 650,
+          padding: EdgeInsets.symmetric(
+            horizontal: context.width(48, tabletWidth: 56, desktopWidth: 60),
+            vertical: context.height(48, tabletHeight: 56, desktopHeight: 60),
+          ),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.background,
             borderRadius: BorderRadius.circular(30),
@@ -49,21 +184,33 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Form(
             key: _formKey,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(height: 50),
-                const Text(
+                Text(
                   'Welcome Back',
-                  style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                    fontSize: context.fontSize(
+                      24,
+                      tabletSize: 32,
+                      desktopSize: 36,
+                    ),
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 100),
+                SizedBox(
+                  height: context.height(
+                    20,
+                    tabletHeight: 28,
+                    desktopHeight: 40,
+                  ),
+                ),
 
                 CustomTextField(
                   controller: _emailController,
                   hintText: "Enter Email",
-                  prefixIcon: Icon(Icons.email_outlined),
+                  prefixIcon: const Icon(Icons.email_outlined),
                   validator: (value) {
                     if (value == null || value.isEmpty)
                       return 'Please enter your email';
@@ -75,15 +222,19 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
+                SizedBox(
+                  height: context.height(
+                    12,
+                    tabletHeight: 16,
+                    desktopHeight: 20,
+                  ),
+                ),
 
-                const SizedBox(height: 20),
-
-                // Password Field
                 CustomTextField(
                   hintText: "Enter Password",
                   controller: _passwordController,
                   obscureText: _obscurePassword,
-                  prefixIcon: Icon(Icons.lock_outlined),
+                  prefixIcon: const Icon(Icons.lock_outlined),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _obscurePassword
@@ -93,22 +244,29 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () =>
                         setState(() => _obscurePassword = !_obscurePassword),
                   ),
-
                   validator: (value) {
                     if (value == null || value.isEmpty)
                       return 'Please enter your password';
                     if (value.length < 6)
                       return 'Password must be at least 6 characters';
-
                     return null;
                   },
                 ),
-                const SizedBox(height: 24),
+                SizedBox(
+                  height: context.height(
+                    20,
+                    tabletHeight: 28,
+                    desktopHeight: 40,
+                  ),
+                ),
 
-                // Login Button
                 SizedBox(
                   width: double.infinity,
-                  height: 55,
+                  height: context.height(
+                    50,
+                    tabletHeight: 55,
+                    desktopHeight: 60,
+                  ),
                   child: ElevatedButton(
                     onPressed: _submitLogin,
                     style: ElevatedButton.styleFrom(
@@ -121,25 +279,40 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 16),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Login',
                       style: TextStyle(
-                        fontSize: 18,
+                        fontSize: context.fontSize(
+                          15,
+                          tabletSize: 16,
+                          desktopSize: 17,
+                        ),
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.8,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                SizedBox(
+                  height: context.height(
+                    12,
+                    tabletHeight: 16,
+                    desktopHeight: 20,
+                  ),
+                ),
 
-                // Link to Signup
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       "Don't have an account? ",
-                      style: TextStyle(fontSize: 16),
+                      style: TextStyle(
+                        fontSize: context.fontSize(
+                          13,
+                          tabletSize: 14,
+                          desktopSize: 15,
+                        ),
+                      ),
                     ),
                     GestureDetector(
                       onTap: () {
@@ -150,11 +323,15 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         );
                       },
-                      child: const Text(
+                      child: Text(
                         'Sign Up',
                         style: TextStyle(
+                          fontSize: context.fontSize(
+                            13,
+                            tabletSize: 14,
+                            desktopSize: 15,
+                          ),
                           color: Colors.blue,
-                          fontSize: 16,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

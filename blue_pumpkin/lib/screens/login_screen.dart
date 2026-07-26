@@ -1,3 +1,4 @@
+import 'package:blue_pumpkin/screens/dashboard.dart';
 import 'package:blue_pumpkin/utils/responsive.dart';
 import 'package:blue_pumpkin/utils/widget/textfield.dart';
 import 'package:flutter/material.dart';
@@ -25,9 +26,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submitLogin() {
     if (_formKey.currentState!.validate()) {
-      ScaffoldMessenger.of(
+      // ScaffoldMessenger.of(
+      //   context,
+      // ).showSnackBar(const SnackBar(content: Text('Processing Login...')));
+      Navigator.pushReplacement(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Processing Login...')));
+        MaterialPageRoute(builder: (context) => const DashBoardScreen()),
+      );
     }
   }
 
